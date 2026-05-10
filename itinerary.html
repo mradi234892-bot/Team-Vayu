@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TravelLoop — Itinerary Builder</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --ink:#0d1b2a;
+      --sky:#0ea5e9;
+      --gold:#f59e0b;
+      --mist:#f0f9ff;
+      --card:#ffffff;
+      --border:#e0f2fe;
+      --radius:20px;
+      --shadow:0 8px 40px rgba(14,165,233,.12);
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      font-family:'Outfit',sans-serif;
+      background:var(--mist);
+      color:var(--ink);
+      transition:background .3s,color .3s;
+    }
+
+    body.dark{
+      --mist:#060e1a;
+      --card:#0d1b2a;
+      --ink:#e2e8f0;
+      --border:#1e3a5f;
+    }
+
+    body.dark nav{
+      background:#060e1a!important;
+      border-color:#1e3a5f!important;
+    }
+
+    body.dark .form-wrap{
+      background:#0d1b2a;
+      border-color:#1e3a5f;
+    }
+
+    body.dark input{
+      background:#0d1b2a;
+      color:#e2e8f0;
+      border-color:#1e3a5f;
+    }
+
+    body.dark .itin-item{
+      background:#0d1b2a;
+      border-color:#1e3a5f;
+    }
+
+    body.dark footer{
+      background:#040b14;
+    }
+
+    /* NAV */
+
+    nav{
+      position:sticky;
+      top:0;
+      z-index:100;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding:0 48px;
+      height:68px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 2px 20px rgba(14,165,233,.07);
+    }
+
+    .nav-brand{
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.9rem;
+      font-weight:700;
+      color:var(--sky);
+      text-decoration:none;
+    }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .nav-links a{
+      color:var(--ink);
+      text-decoration:none;
+      padding:8px 14px;
+      border-radius:10px;
+      font-size:.92rem;
+      font-weight:500;
+    }
+
+    .btn-dark{
+      background:var(--ink);
+      color:#fff;
+      border:none;
+      padding:8px 18px;
+      border-radius:10px;
+      font-size:.85rem;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    body.dark .btn-dark{
+      background:#e0f2fe;
+      color:#0d1b2a;
+    }
+
+    /* HERO */
+
+    .page-hero{
+      background:linear-gradient(135deg,#0d1b2a 0%,#164e63 100%);
+      padding:60px 48px;
+      text-align:center;
+    }
+
+    .page-title{
+      font-family:'Cormorant Garamond',serif;
+      font-size:3.4rem;
+      font-weight:900;
+      color:#fff;
+      margin-bottom:12px;
+    }
+
+    .page-desc{
+      color:#93c5fd;
+      font-size:1rem;
+      line-height:1.7;
+    }
+
+    /* MAIN */
+
+    main{
+      max-width:900px;
+      margin:0 auto;
+      padding:60px 24px;
+    }
+
+    .form-wrap{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:28px;
+      padding:48px;
+      margin-bottom:48px;
+      box-shadow:var(--shadow);
+    }
+
+    .form-wrap h2{
+      font-family:'Cormorant Garamond',serif;
+      font-size:2rem;
+      margin-bottom:28px;
+    }
+
+    /* FIXED FORM GRID */
+
+    .form-row{
+      display:grid;
+      grid-template-columns:1fr 2fr 1.2fr;
+      gap:18px;
+      margin-bottom:20px;
+      align-items:end;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .form-group label{
+      font-size:.78rem;
+      font-weight:600;
+      color:#64748b;
+      text-transform:uppercase;
+      letter-spacing:.8px;
+    }
+
+    .form-group input{
+      width:100%;
+      height:50px;
+      padding:0 16px;
+      border:1.5px solid var(--border);
+      border-radius:12px;
+      font-size:.95rem;
+      font-family:'Outfit',sans-serif;
+      color:var(--ink);
+      background:var(--card);
+      outline:none;
+      transition:border-color .2s;
+    }
+
+    .form-group input:focus{
+      border-color:var(--sky);
+      box-shadow:0 0 0 3px rgba(14,165,233,.12);
+    }
+
+    /* TIME INPUT FIX */
+
+    #itinTime{
+      min-width:160px;
+    }
+
+    .btn-add{
+      background:linear-gradient(135deg,#0891b2,#0ea5e9);
+      color:#fff;
+      border:none;
+      padding:14px;
+      border-radius:14px;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+      width:100%;
+    }
+
+    /* ITINERARY */
+
+    .itin-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:20px;
+    }
+
+    .itin-item{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px 22px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin-bottom:10px;
+    }
+
+    .itin-num{
+      width:36px;
+      height:36px;
+      background:linear-gradient(135deg,#0ea5e9,#0891b2);
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.8rem;
+      font-weight:700;
+      color:#fff;
+    }
+
+    .itin-content{
+      flex:1;
+    }
+
+    .itin-content .act{
+      font-weight:600;
+    }
+
+    .itin-content .time{
+      color:#64748b;
+      font-size:.82rem;
+      margin-top:4px;
+    }
+
+    .itin-del{
+      background:#fee2e2;
+      border:none;
+      color:#ef4444;
+      width:32px;
+      height:32px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .empty-state{
+      text-align:center;
+      padding:48px;
+      color:#94a3b8;
+    }
+
+    footer{
+      background:#0d1b2a;
+      color:#94a3b8;
+      text-align:center;
+      padding:48px 24px;
+    }
+
+    @media(max-width:700px){
+
+      nav{
+        padding:0 16px;
+      }
+
+      .form-row{
+        grid-template-columns:1fr;
+      }
+
+      .page-title{
+        font-size:2.2rem;
+      }
+
+      main{
+        padding:32px 16px;
+      }
+
+      .form-wrap{
+        padding:24px;
+      }
+
+      #itinTime{
+        min-width:100%;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<nav>
+  <a href="#" class="nav-brand">✈ TravelLoop</a>
+
+  <div class="nav-links">
+    <button class="btn-dark" onclick="toggleDark()">🌙 Dark</button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1 class="page-title">Plan Day by Day</h1>
+  <p class="page-desc">
+    Schedule your activities, time slots, and plans for every day of your trip.
+  </p>
+</div>
+
+<main>
+
+  <div class="form-wrap">
+
+    <h2>📅 Add Activity</h2>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label>Day</label>
+        <input id="itinDay" type="text" placeholder="Day 1"/>
+      </div>
+
+      <div class="form-group">
+        <label>Activity / Plan</label>
+        <input id="itinActivity" type="text"
+        placeholder="Visit Amber Fort"/>
+      </div>
+
+      <div class="form-group">
+        <label>Time</label>
+        <input id="itinTime" type="time"/>
+      </div>
+
+    </div>
+
+    <button class="btn-add" onclick="addItem()">
+      + Add to Itinerary
+    </button>
+
+  </div>
+
+  <div class="itin-header">
+    <h2>Your Itinerary</h2>
+  </div>
+
+  <div id="itinList"></div>
+
+</main>
+
+<footer>
+  <p>© 2026 TravelLoop. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+  function toggleDark(){
+    document.body.classList.toggle('dark');
+  }
+
+  let items=[];
+
+  function render(){
+
+    const el=document.getElementById('itinList');
+
+    if(!items.length){
+      el.innerHTML=`
+      <div class="empty-state">
+        No activities yet.
+      </div>`;
+      return;
+    }
+
+    el.innerHTML=items.map((item,i)=>`
+      <div class="itin-item">
+
+        <div class="itin-num">${i+1}</div>
+
+        <div class="itin-content">
+          <div class="act">${item.activity}</div>
+
+          ${
+            item.time
+            ? `<div class="time">🕐 ${item.time}</div>`
+            : ''
+          }
+        </div>
+
+        <button class="itin-del"
+        onclick="deleteItem(${i})">
+        ✕
+        </button>
+
+      </div>
+    `).join('');
+  }
+
+  function addItem(){
+
+    const day=document.getElementById('itinDay').value.trim();
+
+    const activity=document.getElementById('itinActivity').value.trim();
+
+    const time=document.getElementById('itinTime').value;
+
+    if(!day || !activity){
+      alert('Please enter a day and activity.');
+      return;
+    }
+
+    items.push({
+      day,
+      activity,
+      time
+    });
+
+    render();
+
+    document.getElementById('itinDay').value='';
+    document.getElementById('itinActivity').value='';
+    document.getElementById('itinTime').value='';
+  }
+
+  function deleteItem(i){
+    items.splice(i,1);
+    render();
+  }
+
+  render();
+
+</script>
+
+</body>
+</html>

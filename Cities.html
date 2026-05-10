@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TravelLoop — City Explorer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--ink:#0d1b2a;--sky:#0ea5e9;--gold:#f59e0b;--mist:#f0f9ff;--card:#ffffff;--border:#e0f2fe;--radius:20px;--shadow:0 8px 40px rgba(14,165,233,.12);}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Outfit',sans-serif;background:var(--mist);color:var(--ink);transition:background .3s,color .3s;}
+    body.dark{--mist:#060e1a;--card:#0d1b2a;--ink:#e2e8f0;--border:#1e3a5f;}
+    body.dark nav{background:#060e1a!important;border-color:#1e3a5f!important;}
+    body.dark .search-wrap{background:#0d1b2a;border-color:#1e3a5f;}
+    body.dark select{background:#0d1b2a;color:#e2e8f0;border-color:#1e3a5f;}
+    body.dark .city-info-card{background:#0d1b2a;border-color:#1e3a5f;}
+    body.dark .hotel-card{background:#0d1b2a;border-color:#1e3a5f;}
+    body.dark .hotel-card h4{color:#e2e8f0;}
+    body.dark footer{background:#040b14;}
+    /* LOADER */
+    #loader{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0d1b2a,#0c4a6e);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s;}
+    #loader.hide{opacity:0;pointer-events:none;}
+    .ring{width:64px;height:64px;border:4px solid rgba(255,255,255,.15);border-top-color:#f59e0b;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:20px;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loader-title{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:#fff;}
+    .loader-sub{color:#7dd3fc;margin-top:8px;font-size:.95rem;}
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--border);padding:0 48px;height:68px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 20px rgba(14,165,233,.07);}
+    .nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:700;color:var(--sky);text-decoration:none;}
+    .nav-links{display:flex;align-items:center;gap:6px;}
+    .nav-links a{color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:10px;font-size:.92rem;font-weight:500;transition:background .2s,color .2s;}
+    .nav-links a:hover{background:var(--mist);color:var(--sky);}
+    .nav-links a.active{background:#e0f2fe;color:var(--sky);font-weight:600;}
+    .btn-dark{background:var(--ink);color:#fff;border:none;padding:8px 18px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;}
+    body.dark .btn-dark{background:#e0f2fe;color:#0d1b2a;}
+    /* HERO */
+    .page-hero{background:linear-gradient(135deg,#0d1b2a 0%,#065f46 100%);padding:60px 48px;position:relative;overflow:hidden;}
+    .page-hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1400') center/cover;opacity:.18;}
+    .page-hero-inner{max-width:800px;margin:0 auto;text-align:center;position:relative;z-index:1;}
+    .page-tag{display:inline-block;background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.4);color:#fcd34d;padding:5px 16px;border-radius:100px;font-size:.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;}
+    .page-title{font-family:'Cormorant Garamond',serif;font-size:3.4rem;font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px;}
+    .page-desc{color:#6ee7b7;font-size:1rem;line-height:1.7;}
+    /* MAIN */
+    main{max-width:1100px;margin:0 auto;padding:60px 24px;}
+    /* SEARCH */
+    .search-wrap{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:36px;margin-bottom:48px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;}
+    .search-group{flex:1;min-width:220px;}
+    .search-group label{display:block;font-size:.78rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+    select{width:100%;padding:14px 18px;border:1.5px solid var(--border);border-radius:12px;font-size:.95rem;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--card);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230ea5e9' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;transition:border-color .2s;}
+    select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.12);}
+    .btn-explore{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;border:none;padding:14px 32px;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .2s,box-shadow .2s;font-family:'Outfit',sans-serif;}
+    .btn-explore:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,165,233,.35);}
+    /* CITY CARD */
+    .city-info-card{background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;margin-bottom:48px;box-shadow:var(--shadow);animation:fadeUp .5s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+    .city-img-wrap{position:relative;height:320px;}
+    .city-img-wrap img{width:100%;height:100%;object-fit:cover;}
+    .city-img-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.65),rgba(0,0,0,.1));}
+    .city-img-text{position:absolute;bottom:0;left:0;padding:32px;}
+    .city-img-text h2{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:900;color:#fff;}
+    .city-img-text p{color:#d1fae5;font-size:.9rem;margin-top:4px;}
+    .city-desc{padding:28px 32px;font-size:1rem;color:#64748b;line-height:1.75;}
+    body.dark .city-desc{color:#94a3b8;}
+    /* HOTELS */
+    .hotels-head{display:flex;align-items:center;gap:16px;margin-bottom:28px;}
+    .hotels-head h3{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--ink);}
+    .divider{flex:1;height:1px;background:var(--border);}
+    .hotels-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .hotel-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:transform .3s,box-shadow .3s;animation:fadeUp .5s ease both;}
+    .hotel-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);}
+    .hotel-card-img{position:relative;height:190px;overflow:hidden;}
+    .hotel-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+    .hotel-card:hover .hotel-card-img img{transform:scale(1.06);}
+    .hotel-price-badge{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.95);backdrop-filter:blur(4px);border-radius:100px;padding:5px 14px;font-size:.82rem;font-weight:700;color:#0ea5e9;}
+    .hotel-card-body{padding:20px;}
+    .hotel-card-body h4{font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:8px;}
+    .stars{color:#f59e0b;font-size:1rem;letter-spacing:1px;margin-bottom:14px;}
+    .btn-book{width:100%;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;border:none;padding:12px;border-radius:12px;font-size:.92rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity .2s;}
+    .btn-book:hover{opacity:.85;}
+    /* POPUP */
+    #popup{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;}
+    #popup.show{display:flex;}
+    .popup-box{background:#fff;border-radius:28px;padding:48px;max-width:380px;width:100%;text-align:center;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+    body.dark .popup-box{background:#0d1b2a;color:#e2e8f0;}
+    @keyframes popIn{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+    .popup-icon{font-size:3.5rem;margin-bottom:16px;}
+    .popup-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--sky);margin-bottom:8px;}
+    .popup-hotel{font-size:1.05rem;font-weight:600;margin-bottom:6px;}
+    .popup-sub{color:#64748b;font-size:.9rem;margin-bottom:24px;}
+    .btn-close{background:var(--sky);color:#fff;border:none;padding:12px 32px;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;font-family:'Outfit',sans-serif;}
+    /* FOOTER */
+    footer{background:#0d1b2a;color:#94a3b8;text-align:center;padding:48px 24px;}
+    footer .brand{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:#fff;margin-bottom:8px;font-weight:700;}
+    footer a{color:#7dd3fc;text-decoration:none;}
+    footer p{font-size:.85rem;margin-top:8px;}
+    @media(max-width:900px){nav{padding:0 16px;}.nav-links a{display:none;}.hotels-grid{grid-template-columns:1fr 1fr;}.page-title{font-size:2.2rem;}main{padding:32px 16px;}}
+    @media(max-width:600px){.hotels-grid{grid-template-columns:1fr;}.search-wrap{flex-direction:column;}}
+  </style>
+</head>
+<body>
+<div id="loader"><div class="ring"></div><div class="loader-title">TravelLoop</div><div class="loader-sub">Exploring cities…</div></div>
+
+<div id="popup">
+  <div class="popup-box">
+    <div class="popup-icon">🎉</div>
+    <div class="popup-title">Hotel Booked!</div>
+    <div class="popup-hotel" id="popupName"></div>
+    <div class="popup-sub">Your reservation is confirmed. Have a wonderful trip!</div>
+    <button class="btn-close" onclick="closePopup()">Close</button>
+  </div>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-brand">✈ TravelLoop</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="planner.html">Planner</a>
+    <a href="itinerary.html">Itinerary</a>
+    <a href="cities.html" class="active">Cities</a>
+    <a href="budget.html">Budget</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="notes.html">Notes</a>
+    <button class="btn-dark" onclick="toggleDark()">🌙 Dark</button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-tag">✦ City Explorer</div>
+    <h1 class="page-title">Discover Cities</h1>
+    <p class="page-desc">Select a destination and explore top hotels, local highlights, and booking options.</p>
+  </div>
+</div>
+
+<main>
+  <div class="search-wrap">
+    <div class="search-group">
+      <label>Select Destination</label>
+      <select id="citySelect">
+        <option value="">✈️ Choose a city…</option>
+        <option value="Goa">🏖️ Goa</option>
+        <option value="Mumbai">🌆 Mumbai</option>
+        <option value="Delhi">🏛️ Delhi</option>
+        <option value="Jaipur">🏰 Jaipur</option>
+        <option value="Manali">🏔️ Manali</option>
+        <option value="Shimla">❄️ Shimla</option>
+        <option value="Dubai">🌇 Dubai</option>
+        <option value="Paris">🗼 Paris</option>
+        <option value="London">🎡 London</option>
+        <option value="New York">🗽 New York</option>
+        <option value="Tokyo">⛩️ Tokyo</option>
+        <option value="Singapore">🌃 Singapore</option>
+        <option value="Bali">🌴 Bali</option>
+        <option value="Maldives">🐠 Maldives</option>
+        <option value="Bangkok">🛕 Bangkok</option>
+        <option value="Switzerland">🏔️ Switzerland</option>
+      </select>
+    </div>
+    <button class="btn-explore" onclick="explore()">Explore →</button>
+  </div>
+
+  <div id="cityResult"></div>
+</main>
+
+<footer>
+  <div class="brand">✈ TravelLoop</div>
+  <p><a href="index.html">Home</a> · <a href="planner.html">Planner</a> · <a href="itinerary.html">Itinerary</a> · <a href="cities.html">Cities</a> · <a href="budget.html">Budget</a> · <a href="gallery.html">Gallery</a> · <a href="notes.html">Notes</a></p>
+  <p style="margin-top:16px;">© 2026 TravelLoop. All Rights Reserved.</p>
+</footer>
+
+<script>
+  window.addEventListener('load',()=>{setTimeout(()=>{const l=document.getElementById('loader');l.classList.add('hide');setTimeout(()=>l.remove(),700);},1400);});
+  function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('tl-dark',document.body.classList.contains('dark'));}
+  if(localStorage.getItem('tl-dark')==='true')document.body.classList.add('dark');
+
+  const cityData={
+    Goa:{image:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200',flag:'🇮🇳',description:'Sun-kissed beaches, vibrant nightlife, and Portuguese heritage make Goa the ultimate coastal escape.',hotels:[{name:'Taj Resort Goa',price:9500,rating:5,image:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600'},{name:'Beach Paradise Hotel',price:4200,rating:4,image:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600'},{name:'Goa Sea View Resort',price:6800,rating:4,image:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600'}]},
+    Mumbai:{image:'https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?w=1200',flag:'🇮🇳',description:'India\'s city of dreams — Bollywood, Marine Drive, street food, and an electric metro energy.',hotels:[{name:'The Oberoi Mumbai',price:12000,rating:5,image:'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=600'},{name:'Trident Nariman Point',price:8500,rating:4,image:'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600'},{name:'ITC Grand Central',price:6200,rating:4,image:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=600'}]},
+    Delhi:{image:'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200',flag:'🇮🇳',description:'A living tapestry of Mughal history, modern boulevards, and the world\'s most diverse street food.',hotels:[{name:'The Leela Palace Delhi',price:14000,rating:5,image:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600'},{name:'ITC Maurya',price:9800,rating:5,image:'https://images.unsplash.com/photo-1551882547-ff40c4a49f5d?w=600'},{name:'Radisson Blu Delhi',price:5500,rating:4,image:'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600'}]},
+    Jaipur:{image:'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=1200',flag:'🇮🇳',description:'The Pink City enchants with amber forts, royal palaces, and a riot of colour at every turn.',hotels:[{name:'Rambagh Palace',price:18000,rating:5,image:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600'},{name:'Jai Mahal Palace',price:9500,rating:5,image:'https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?w=600'},{name:'Hotel Pearl Palace',price:2800,rating:4,image:'https://images.unsplash.com/photo-1525921429624-479b6a26d84d?w=600'}]},
+    Manali:{image:'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200',flag:'🇮🇳',description:'Snow-capped peaks, roaring rivers, and adventure sports in the heart of the Himalayas.',hotels:[{name:'The Himalayan',price:7500,rating:5,image:'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600'},{name:'Snow Valley Resorts',price:4200,rating:4,image:'https://images.unsplash.com/photo-1601918774946-25832a4be0d6?w=600'},{name:'Manali Inn',price:2200,rating:3,image:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600'}]},
+    Shimla:{image:'https://images.unsplash.com/photo-1622308644420-b20142dc993c?w=1200',flag:'🇮🇳',description:'Colonial charm, cedar forests, and toy-train rides in Himachal Pradesh\'s queen of hill stations.',hotels:[{name:'Wildflower Hall',price:13000,rating:5,image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600'},{name:'Hotel Combermere',price:5000,rating:4,image:'https://images.unsplash.com/photo-1520155707862-5b32817919e7?w=600'},{name:'Shimla Ridge View',price:3000,rating:3,image:'https://images.unsplash.com/photo-1502784444187-359ac186c5bb?w=600'}]},
+    Dubai:{image:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200',flag:'🇦🇪',description:'Futuristic skylines, tax-free luxury malls, desert safaris, and world-record everything.',hotels:[{name:'Burj Al Arab',price:95000,rating:5,image:'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=600'},{name:'Atlantis The Palm',price:42000,rating:5,image:'https://images.unsplash.com/photo-1549294413-26f195200c16?w=600'},{name:'Dubai Luxury Palace',price:22000,rating:4,image:'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=600'}]},
+    Paris:{image:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200',flag:'🇫🇷',description:'Romance, haute cuisine, world-class art, and the Eiffel Tower glittering every night.',hotels:[{name:'Le Meurice',price:65000,rating:5,image:'https://images.unsplash.com/photo-1551918120-9739cb430c6d?w=600'},{name:'Hotel Molitor Paris',price:28000,rating:5,image:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600'},{name:'ibis Paris Tour Eiffel',price:9500,rating:3,image:'https://images.unsplash.com/photo-1543158181-e6f9f6712055?w=600'}]},
+    London:{image:'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200',flag:'🇬🇧',description:'Red double-deckers, royal palaces, the Thames, West End theatres and iconic Big Ben.',hotels:[{name:'The Savoy London',price:75000,rating:5,image:'https://images.unsplash.com/photo-1467226632440-65f0b4957563?w=600'},{name:'Claridge\'s Hotel',price:58000,rating:5,image:'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600'},{name:'Premier Inn Waterloo',price:11000,rating:3,image:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600'}]},
+    'New York':{image:'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1200',flag:'🇺🇸',description:'The Big Apple — Times Square, Central Park, Broadway, and a skyline that never sleeps.',hotels:[{name:'The Plaza Hotel',price:80000,rating:5,image:'https://images.unsplash.com/photo-1444201983204-c43cbd584d93?w=600'},{name:'The Standard High Line',price:35000,rating:4,image:'https://images.unsplash.com/photo-1455587734955-081b22074882?w=600'},{name:'Pod 51 Hotel',price:9000,rating:3,image:'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600'}]},
+    Tokyo:{image:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200',flag:'🇯🇵',description:'Ancient temples and neon-lit streets coexist in this hypnotic fusion of tradition and technology.',hotels:[{name:'Park Hyatt Tokyo',price:55000,rating:5,image:'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=600'},{name:'Mandarin Oriental Tokyo',price:48000,rating:5,image:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600'},{name:'APA Hotel Shinjuku',price:8500,rating:3,image:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600'}]},
+    Singapore:{image:'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=1200',flag:'🇸🇬',description:'Garden city of Asia — Marina Bay Sands, hawker centres, and seamless urban elegance.',hotels:[{name:'Marina Bay Sands',price:60000,rating:5,image:'https://images.unsplash.com/photo-1565967511849-76a60a516170?w=600'},{name:'Raffles Singapore',price:45000,rating:5,image:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600'},{name:'Hotel G Singapore',price:12000,rating:4,image:'https://images.unsplash.com/photo-1501117716987-c8c394bb29df?w=600'}]},
+    Bali:{image:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200',flag:'🇮🇩',description:'Island of the gods — rice terraces, surf, spiritual temples, and world-class wellness retreats.',hotels:[{name:'Four Seasons Bali',price:38000,rating:5,image:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600'},{name:'Alaya Resort Ubud',price:18000,rating:4,image:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600'},{name:'Bali Garden Beach',price:8000,rating:3,image:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600'}]},
+    Maldives:{image:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1200',flag:'🇲🇻',description:'Overwater villas, bioluminescent lagoons, and the clearest turquoise water on earth.',hotels:[{name:'Soneva Jani',price:120000,rating:5,image:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600'},{name:'Gili Lankanfushi',price:85000,rating:5,image:'https://images.unsplash.com/photo-1540202404-a2f29016b523?w=600'},{name:'Sun Island Resort',price:28000,rating:4,image:'https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?w=600'}]},
+    Bangkok:{image:'https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=1200',flag:'🇹🇭',description:'Temple spires, floating markets, incredible street food, and legendary Thai hospitality.',hotels:[{name:'Mandarin Oriental BKK',price:42000,rating:5,image:'https://images.unsplash.com/photo-1445991842772-097fea258e7b?w=600'},{name:'Capella Bangkok',price:35000,rating:5,image:'https://images.unsplash.com/photo-1520209759809-a9bcb6cb3241?w=600'},{name:'Novotel Bangkok Silom',price:9000,rating:3,image:'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600'}]},
+    Switzerland:{image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200',flag:'🇨🇭',description:'Alpine perfection — snow peaks, pristine lakes, chocolate, watches, and storybook villages.',hotels:[{name:'The Dolder Grand Zürich',price:90000,rating:5,image:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600'},{name:'Victoria-Jungfrau Interlaken',price:55000,rating:5,image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600'},{name:'Hotel Bellevue Bern',price:22000,rating:4,image:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600'}]}
+  };
+
+  function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n);}
+
+  function explore(){
+    const city=document.getElementById('citySelect').value;
+    const el=document.getElementById('cityResult');
+    if(!city){el.innerHTML='<p style="color:#ef4444;text-align:center;padding:20px;">Please select a city first.</p>';return;}
+    const d=cityData[city];
+    el.innerHTML=`
+      <div class="city-info-card">
+        <div class="city-img-wrap">
+          <img src="${d.image}" alt="${city}" onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200'"/>
+          <div class="city-img-overlay"></div>
+          <div class="city-img-text">
+            <h2>${d.flag} ${city}</h2>
+            <p>Discover top hotels &amp; experiences</p>
+          </div>
+        </div>
+        <div class="city-desc">${d.description}</div>
+      </div>
+      <div class="hotels-head">
+        <h3>🏨 Top Hotels in ${city}</h3>
+        <div class="divider"></div>
+      </div>
+      <div class="hotels-grid">
+        ${d.hotels.map((h,i)=>`
+          <div class="hotel-card" style="animation-delay:${i*.1}s">
+            <div class="hotel-card-img">
+              <img src="${h.image}" alt="${h.name}" onerror="this.src='https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600'"/>
+              <div class="hotel-price-badge">₹${h.price.toLocaleString()}/night</div>
+            </div>
+            <div class="hotel-card-body">
+              <h4>${h.name}</h4>
+              <div class="stars">${stars(h.rating)}</div>
+              <button class="btn-book" onclick="book('${h.name.replace(/'/g,"\\'")}','${city}')">🛎️ Book Hotel</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function book(name,city){
+    document.getElementById('popupName').textContent=name+' · '+city;
+    document.getElementById('popup').classList.add('show');
+  }
+  function closePopup(){document.getElementById('popup').classList.remove('show');}
+</script>
+</body>
+</html>
